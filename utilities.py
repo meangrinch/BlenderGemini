@@ -72,17 +72,18 @@ class GEMINI_ChatMessage(bpy.types.PropertyGroup):
     )
 
 
-XHIGH_THINKING_MODELS = ("gemini-4-neon", "gemini-4-hydrogen")
-THINKING_LEVEL_MODEL_PREFIXES = ("gemini-4",)
+XHIGH_THINKING_MODELS = ("gemini-4-neon", "gemini-helium")
+MINIMAL_THINKING_MODELS = ("gemini-helium",)
+THINKING_LEVEL_MODEL_PREFIXES = ("gemini-4", "gemini-helium")
 # Models that use background long decode, where the server chains output hops past 64K.
-LONG_DECODE_MODELS = ("gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen")
+LONG_DECODE_MODELS = ("gemini-4-carbon", "gemini-4-neon", "gemini-helium")
 LONG_DECODE_MAX_OUTPUT_TOKENS = 262144
 INTERACTION_POLL_INTERVAL = 2
 
 
 def get_thinking_level_items(self, context):
     # Explicit enum numbers keep "high" (0) as the default even when "xhigh" is prepended,
-    # and skip 3 so old scenes saved with "minimal" (index 3) don't map to "xhigh".
+    # and reserve 3 for "minimal" so old scenes saved with it don't map to "xhigh".
     items = [
         ("high", "High", "Deeper thinking for difficult tasks", "", 0),
         ("medium", "Medium", "Balanced thinking for most tasks", "", 1),
@@ -96,6 +97,10 @@ def get_thinking_level_items(self, context):
         items.insert(
             0,
             ("xhigh", "Extra High", "Maximum thinking for the hardest tasks", "", 4),
+        )
+    if model_name in MINIMAL_THINKING_MODELS:
+        items.append(
+            ("minimal", "Minimal", "Minimal thinking for fastest responses", "", 3)
         )
     return items
 
@@ -124,12 +129,12 @@ def init_props():
                 "Use Gemini 4 Neon",
             ),
             (
-                "gemini-4-hydrogen",
-                "Gemini 4 Hydrogen",
-                "Use Gemini 4 Hydrogen",
+                "gemini-helium",
+                "Gemini Helium",
+                "Use Gemini Helium",
             ),
         ],
-        default="gemini-4-hydrogen",
+        default="gemini-helium",
         update=_on_gemini_model_update,
     )
     bpy.types.Scene.gemini_chat_input = bpy.props.StringProperty(
